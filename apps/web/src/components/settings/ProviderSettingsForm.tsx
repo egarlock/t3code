@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import {
@@ -407,8 +407,9 @@ function ProviderLaunchPresets({
   readonly configKey: LaunchPresetConfigKey;
 }) {
   const section = launchPresetSections[configKey];
-  const presets = useMemo(() => readLaunchPresets(value, configKey), [value, configKey]);
+  const presets = readLaunchPresets(value, configKey);
   const latestRef = useRef({ value, presets });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Reconcile saved settings with optimistic blur edits held until the server round trip completes.
   useEffect(() => {
     latestRef.current = { value, presets };
   }, [value, presets]);

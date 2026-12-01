@@ -244,6 +244,56 @@ describe("acpRegistrySnapshotReadiness", () => {
     ).toBe("unknown");
   });
 
+  it("adds launch presets and toggles as composer options on every model", () => {
+    const provider = buildCheckedAcpRegistrySnapshot({
+      ...identity,
+      settings: decodeSettings({
+        agentId: "test-agent",
+        launchPresets: [{ id: "ado", label: "ADO tools", args: ["--profile-only", "ado"] }],
+        launchToggles: [{ id: "teams", label: "Teams", args: ["--profile-only", "teams"] }],
+      }),
+      checkedAt: "2026-08-13T10:00:00.000Z",
+      inspection: {
+        status: "ready",
+        agentId: "test-agent",
+        version: "1.0.0",
+        distribution: "npx",
+      },
+      probe: {
+        probe: {
+          instanceId: identity.instanceId,
+          ready: true,
+          icon: null,
+          authMethods: [],
+          models: [{ id: "probe-model", name: "Probe model", description: null }],
+          currentModelId: "probe-model",
+          configOptions: [],
+          sessionManagement: noSessionManagement,
+        },
+        slashCommands: [],
+        skills: [],
+      },
+    });
+
+    expect(provider.models[0]?.capabilities?.optionDescriptors).toEqual([
+      expect.objectContaining({
+        id: "_t3/launch-preset",
+        type: "select",
+        currentValue: "_t3/none",
+        options: [
+          { id: "_t3/none", label: "Default", isDefault: true },
+          { id: "ado", label: "ADO tools" },
+        ],
+      }),
+      {
+        id: "_t3/launch-toggle:teams",
+        label: "Teams",
+        type: "boolean",
+        currentValue: false,
+      },
+    ]);
+  });
+
   it("overlays live configuration without dropping probe-owned session capabilities", () => {
     const provider = buildCheckedAcpRegistrySnapshot({
       ...identity,
@@ -294,57 +344,6 @@ describe("acpRegistrySnapshotReadiness", () => {
       nativeSessions: { canList: true, canLoad: true, canResume: true },
       models: [{ slug: "live-model", isDefault: true }],
     });
-  });
-
-  it("adds launch presets and toggles as composer options on every model", () => {
-    const provider = buildCheckedAcpRegistrySnapshot({
-      ...identity,
-      settings: decodeSettings({
-        agentId: "test-agent",
-        launchPresets: [{ id: "ado", label: "ADO tools", args: ["--profile-only", "ado"] }],
-        launchToggles: [{ id: "teams", label: "Teams", args: ["--profile-only", "teams"] }],
-      }),
-      checkedAt: "2026-08-13T10:00:00.000Z",
-      inspection: {
-        status: "ready",
-        agentId: "test-agent",
-        version: "1.0.0",
-        distribution: "npx",
-      },
-      probe: {
-        probe: {
-          instanceId: identity.instanceId,
-          ready: true,
-          icon: null,
-          authMethods: [],
-          models: [{ id: "probe-model", name: "Probe model", description: null }],
-          currentModelId: "probe-model",
-          configOptions: [],
-          sessionManagement: noSessionManagement,
-        },
-        slashCommands: [],
-        skills: [],
-      },
-    });
-
-    expect(provider.models[0]?.capabilities?.optionDescriptors).toEqual([
-      expect.objectContaining({
-        id: "_t3/launch-preset",
-        type: "select",
-        currentValue: "_t3/none",
-        options: [
-          { id: "_t3/none", label: "Default", isDefault: true },
-          { id: "ado", label: "ADO tools" },
-        ],
-      }),
-      {
-        id: "_t3/launch-toggle:teams",
-        label: "Teams",
-        type: "boolean",
-        currentValue: false,
-      },
-    ]);
-  });
 
     expect(
       applyAcpRegistryLiveConfiguration(

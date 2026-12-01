@@ -113,11 +113,7 @@ export function updateAcpRegistryEnrichmentCache(input: {
     // was still in flight cannot overwrite that newer state when it lands.
     return { ...cache, generation: cache.generation + 1 };
   }
-  const provider = applyAcpRegistryLiveConfiguration(
-    cache.entry.provider,
-    configuration,
-    settings,
-  );
+  const provider = applyAcpRegistryLiveConfiguration(cache.entry.provider, configuration, settings);
   if (Equal.equals(provider, cache.entry.provider)) return cache;
   return {
     ...cache,

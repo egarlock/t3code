@@ -30,7 +30,7 @@ export function isLaunchToggleDescriptor(descriptor: ProviderOptionDescriptor): 
 }
 
 /** Trigger text: the checked toggle labels, or a neutral name when none are on. */
-export function launchTogglesTriggerLabel(toggles: ReadonlyArray<BooleanDescriptor>): string {
+function launchTogglesTriggerLabel(toggles: ReadonlyArray<BooleanDescriptor>): string {
   const checked = toggles.filter((toggle) => toggle.currentValue === true);
   return checked.length === 0 ? "Toggles" : checked.map((toggle) => toggle.label).join(", ");
 }
@@ -49,7 +49,10 @@ export interface LaunchTogglesProps {
   onDraftModelOptionsChange?: () => void;
 }
 
-type LaunchToggleSource = Pick<LaunchTogglesProps, "provider" | "model" | "models" | "modelOptions">;
+type LaunchToggleSource = Pick<
+  LaunchTogglesProps,
+  "provider" | "model" | "models" | "modelOptions"
+>;
 
 function getLaunchToggleDescriptors(props: LaunchToggleSource) {
   const descriptors = getProviderOptionDescriptors({
@@ -60,10 +63,6 @@ function getLaunchToggleDescriptors(props: LaunchToggleSource) {
     isLaunchToggleDescriptor(descriptor),
   );
   return { descriptors, toggles };
-}
-
-export function hasLaunchToggles(props: LaunchToggleSource): boolean {
-  return getLaunchToggleDescriptors(props).toggles.length > 0;
 }
 
 function useLaunchToggles({
@@ -110,9 +109,7 @@ function useLaunchToggles({
 }
 
 /** Checkbox items for the launch toggles, for use inside an existing menu. */
-export const LaunchTogglesMenuContent = memo(function LaunchTogglesMenuContent(
-  props: LaunchTogglesProps,
-) {
+const LaunchTogglesMenuContent = memo(function LaunchTogglesMenuContent(props: LaunchTogglesProps) {
   const { toggles, setToggle } = useLaunchToggles(props);
   if (toggles.length === 0) return null;
   return (

@@ -189,7 +189,7 @@ export function ProjectDefaultsSettings({ category }: { category: ProjectSetting
                 }
               />
             ) : null}
-            {!mixedModel ? (
+            {!mixedModel && activeEntry ? (
               <LaunchTogglesPicker
                 provider={activeEntry.driverKind}
                 models={activeEntry.models}

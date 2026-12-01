@@ -17,7 +17,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import type { AcpRegistrySettings } from "../settings.ts";
 
 /** Copilot reports AI credits in billionths (`totalNanoAiu`). */
-export const COPILOT_NANO_AIU_PER_CREDIT = 1_000_000_000;
+const COPILOT_NANO_AIU_PER_CREDIT = 1_000_000_000;
 
 /** Each `events.jsonl` opens with one `session.start` naming the session its records belong to. */
 export const CopilotScanState = Schema.Struct({
@@ -34,7 +34,7 @@ const asRecord = (value: unknown): Record<string, unknown> | undefined =>
  * Each model call writes one `session.usage_record`. Subagent calls are logged
  * in the parent session's file, so every record is counted exactly once.
  */
-export function parseCopilotRecord(parsed: unknown, state: CopilotScanState): UsageRecord | null {
+function parseCopilotRecord(parsed: unknown, state: CopilotScanState): UsageRecord | null {
   const record = asRecord(parsed);
   if (record === undefined) return null;
   const data = asRecord(record["data"]);

@@ -119,9 +119,7 @@ export function AcpRegistryAgentIcon({
   // not flash a broken image.
   const loadedSource = AsyncResult.getOrElse(
     useAtomValue(
-      iconUrl === null || isInlineImage
-        ? NO_ICON_SOURCE_ATOM
-        : acpRegistryIconSourceAtom(iconUrl),
+      iconUrl === null || isInlineImage ? NO_ICON_SOURCE_ATOM : acpRegistryIconSourceAtom(iconUrl),
     ),
     () => null,
   );

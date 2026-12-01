@@ -12,6 +12,7 @@ describe("UsageModelDialog", () => {
           model: "claude-sonnet-4-5",
           provider: "claude",
           costUsd: 2,
+          aiCredits: 0,
           totalTokens: 1_000_000,
           tokens: {
             uncachedInputTokens: 100_000,
@@ -24,6 +25,7 @@ describe("UsageModelDialog", () => {
           unpricedRecords: 0,
           unpricedTokens: 0,
           costShare: 1,
+          aiCreditsShare: 0,
           tokenShare: 1,
         }}
         environments={[]}

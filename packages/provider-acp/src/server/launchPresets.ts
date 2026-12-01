@@ -8,13 +8,7 @@ import {
 
 import type { AcpSpawnInput } from "./AcpSessionRuntime.ts";
 
-/**
- * Launch presets let one ACP instance start its agent process with different
- * extra arguments and environment, chosen per thread through a synthetic
- * composer option. The selection changes the process itself, so the ACP
- * adapter respawns the runtime (and reloads the session) when it changes;
- * it is never sent to the agent as a session config option.
- */
+// Launch selections change the process and require a restart; never send them as session config.
 export const ACP_LAUNCH_PRESET_OPTION_ID = "_t3/launch-preset";
 
 /** Choice ID for launching with only the instance's own command and environment. */
@@ -44,7 +38,7 @@ export function acpLaunchPresetDescriptor(
 }
 
 /** Preset ID a selection launches with, or `undefined` for the instance default. */
-export function acpLaunchPresetId(selection: ModelSelection | undefined): string | undefined {
+function acpLaunchPresetId(selection: ModelSelection | undefined): string | undefined {
   const value = selection?.options?.find(
     (option) => option.id === ACP_LAUNCH_PRESET_OPTION_ID,
   )?.value;
@@ -84,7 +78,7 @@ export function acpLaunchToggleDescriptors(
 }
 
 /** Toggles switched on by a selection, in settings order. */
-export function selectedAcpLaunchToggles(
+function selectedAcpLaunchToggles(
   toggles: ReadonlyArray<AcpLaunchPreset>,
   selection: ModelSelection | undefined,
 ): ReadonlyArray<AcpLaunchPreset> {
