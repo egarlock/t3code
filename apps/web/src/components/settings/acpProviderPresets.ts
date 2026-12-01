@@ -1,12 +1,6 @@
 import type { AcpLaunchPreset } from "@t3tools/contracts";
 
-/**
- * Fork-only one-click presets for ACP providers this build is used with. Each
- * preset prefills a local-command `acpRegistry` instance, so it stays a normal
- * ACP provider that any T3 client (including the store mobile app) understands.
- * Commands are bare names resolved from the environment's PATH, so a preset
- * works unchanged on any machine with the CLI installed.
- */
+// Use ordinary ACP instances and PATH-resolved commands so presets work across clients and hosts.
 export interface AcpProviderPreset {
   readonly id: string;
   readonly label: string;
