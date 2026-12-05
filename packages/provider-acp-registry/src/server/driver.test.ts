@@ -535,7 +535,7 @@ describe("acpRegistrySnapshotReadiness", () => {
     const onLarge = applyAcpRegistryLiveConfiguration(
       provider,
       vibeSession("mistral-large-4-0-3", ["low", "medium", "high"]),
-      [],
+      NO_MODEL_SETTINGS,
     );
     expect(descriptors(onLarge)).toEqual([
       ["mistral-large-4-0-3", [thinking(["low", "medium", "high"])]],
@@ -544,7 +544,7 @@ describe("acpRegistrySnapshotReadiness", () => {
     const onMedium = applyAcpRegistryLiveConfiguration(
       onLarge,
       vibeSession("mistral-medium-3.5", ["off", "high"]),
-      [],
+      NO_MODEL_SETTINGS,
     );
     expect(descriptors(onMedium)).toEqual([
       ["mistral-large-4-0-3", [thinking(["low", "medium", "high"])]],
@@ -931,7 +931,7 @@ describe("acpRegistryEnrichmentCache", () => {
       updateAcpRegistryEnrichmentCache({
         cache: emptyCache,
         configuration: optionsOnly,
-        customModels: [],
+        settings: NO_MODEL_SETTINGS,
         now: 5_000,
       }),
     ).toBe(emptyCache);
@@ -941,7 +941,7 @@ describe("acpRegistryEnrichmentCache", () => {
     const updated = updateAcpRegistryEnrichmentCache({
       cache: populatedCache,
       configuration: optionsOnly,
-      customModels: [],
+      settings: NO_MODEL_SETTINGS,
       now: 5_000,
     });
     expect(updated.generation).toBe(2);

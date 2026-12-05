@@ -64,7 +64,8 @@ describe("buildChart", () => {
         day: "2026-08-01",
         costUsd: 2,
         totalTokens: 2,
-        byProvider: new Map([["claude" as const, { costUsd: 2, totalTokens: 2 }]]),
+        aiCredits: 0,
+        byProvider: new Map([["claude" as const, { costUsd: 2, totalTokens: 2, aiCredits: 0 }]]),
       },
     ],
   ]);
@@ -85,7 +86,10 @@ describe("buildChart", () => {
           day: "2026-08-01",
           costUsd: 0.01,
           totalTokens: 10,
-          byProvider: new Map([["claude" as const, { costUsd: 0.01, totalTokens: 10 }]]),
+          aiCredits: 0,
+          byProvider: new Map([
+            ["claude" as const, { costUsd: 0.01, totalTokens: 10, aiCredits: 0 }],
+          ]),
         },
       ],
     ]);

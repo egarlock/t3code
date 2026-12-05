@@ -13300,5 +13300,12 @@
   "987dc6b9898eff50": "Exécution du workflow",
   "cc33fdbe7deb587e": "Sélectionnez d’abord une exécution",
   "e3588d60727537d6": "Impossible de déplacer le message en file d’attente vers le stash",
-  "4cc9772e657ae667": "Le message est toujours en file d’attente."
+  "4cc9772e657ae667": "Le message est toujours en file d’attente.",
+  "2f20af4eccc315c1": "Utilisation : AIC",
+  "85ed47d29d173b57": "Crédits IA",
+  "2385f3d58f9c7456": "{share} des AIC · {cost}",
+  "de2076134050df59": "Crédits IA par heure",
+  "9ba162db026e6c5a": "Crédits IA par jour",
+  "a94c4b05f31d6a17": "AIC",
+  "e566dd99a6d56939": "AIC"
 }

@@ -13300,5 +13300,12 @@
   "987dc6b9898eff50": "Workflow-Lauf",
   "cc33fdbe7deb587e": "Wähle zuerst einen Lauf aus",
   "e3588d60727537d6": "Die Nachricht in der Warteschlange konnte nicht in den Stash verschoben werden",
-  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange."
+  "4cc9772e657ae667": "Die Nachricht ist weiterhin in der Warteschlange.",
+  "2f20af4eccc315c1": "Nutzung: AIC",
+  "85ed47d29d173b57": "KI-Credits",
+  "2385f3d58f9c7456": "{share} der AIC · {cost}",
+  "de2076134050df59": "KI-Credits pro Stunde",
+  "9ba162db026e6c5a": "KI-Credits pro Tag",
+  "a94c4b05f31d6a17": "AIC",
+  "e566dd99a6d56939": "AIC"
 }

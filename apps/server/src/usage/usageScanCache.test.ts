@@ -377,6 +377,23 @@ describe("scan cache round trip", () => {
     },
   );
 
+  it("keeps AI credits beside model calls, including the fork's v17 slot layout", () => {
+    const credited = record({ modelCalls: 3, aiCredits: 2.5 });
+    const original = cacheWith([["/a.jsonl", 100, [credited]]]);
+    const encoded = parse(makeScanCacheWriter()(original, {}));
+    expect(decodeScanCache(encoded, TEST_FORMAT_MAP).get("/a.jsonl")?.records).toEqual([credited]);
+
+    const row = encoded.files["/a.jsonl"].r[0];
+    const v17 = {
+      ...encoded,
+      version: 17,
+      files: { "/a.jsonl": { ...encoded.files["/a.jsonl"], r: [[...row.slice(0, 14), 2.5]] } },
+    };
+    expect(decodeScanCache(v17, TEST_FORMAT_MAP).get("/a.jsonl")?.records).toEqual([
+      record({ aiCredits: 2.5 }),
+    ]);
+  });
+
   it("rewrites only changed entries and still restores the whole cache", () => {
     const write = makeScanCacheWriter();
     const cache = cacheWith([
