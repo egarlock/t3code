@@ -181,7 +181,7 @@ export function AcpRegistrySearchStep({
       </h3>
 
       {onPreset ? (
-        <div className="grid gap-2 sm:grid-cols-2" aria-label="Presets" role="group">
+        <div className="grid gap-2 sm:grid-cols-2" aria-label={gt("Presets")} role="group">
           {ACP_PROVIDER_PRESETS.map((preset) => (
             <AcpProviderPresetRow
               alreadyAdded={isConfiguredAcpProviderPreset(providerInstances, preset)}
@@ -397,6 +397,8 @@ function AcpProviderPresetRow({
   readonly canAdd: boolean;
   readonly onAdd: (preset: AcpProviderPreset) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   return (
     <article className="flex min-w-0 items-center gap-3 rounded-lg bg-card px-3 py-2.5 ring-1 ring-black/5 dark:bg-white/3 dark:ring-white/5">
       <ProviderInstanceIcon
@@ -407,16 +409,22 @@ function AcpProviderPresetRow({
       />
       <div className="min-w-0 flex-1">
         <h4 className="truncate text-sm font-medium text-foreground">{preset.label}</h4>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{preset.description}</p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">{m(preset.description)}</p>
       </div>
       <Button
-        aria-label={`${alreadyAdded ? "Add another" : "Add"} ${preset.label}`}
+        aria-label={
+          alreadyAdded
+            ? gt("Add another {name}", { name: preset.label })
+            : gt("Add {name}", { name: preset.label })
+        }
         disabled={!canAdd}
         onClick={() => onAdd(preset)}
         size="xs"
         variant="outline"
       >
-        {alreadyAdded ? "Add again" : "Add"}
+        {alreadyAdded
+          ? gt("Add again", { $context: "verb, adds an agent" })
+          : gt("Add", { $context: "verb, adds an agent" })}
       </Button>
     </article>
   );

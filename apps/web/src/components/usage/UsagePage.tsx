@@ -809,9 +809,10 @@ function UsageOverview({
                   >
                     {awaitingData
                       ? "-"
-                      : formatMetric(metric, locale)(
-                          totals === undefined ? 0 : metricValue(totals, metric),
-                        )}
+                      : formatMetric(
+                          metric,
+                          locale,
+                        )(totals === undefined ? 0 : metricValue(totals, metric))}
                   </dd>
                 </dl>
                 <p

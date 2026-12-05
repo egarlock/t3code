@@ -565,20 +565,25 @@ function readLaunchPresets(
 const makeLaunchPresetId = (noun: string) =>
   `${noun}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
+// Whole strings per section: translations cannot rebuild a sentence from a shared noun.
 const launchPresetSections = {
   launchPresets: {
-    title: "Launch presets",
-    description:
+    idPrefix: "preset",
+    title: msg("Launch presets"),
+    description: msg(
       "Extra arguments and environment to start the agent with, chosen per thread from the composer. Presets are visible to connected clients, so keep secrets in Environment.",
-    noun: "preset",
-    label: "Preset",
+    ),
+    add: msg("Add preset"),
+    nameLabel: msg("Preset name"),
   },
   launchToggles: {
-    title: "Launch toggles",
-    description:
+    idPrefix: "toggle",
+    title: msg("Launch toggles"),
+    description: msg(
       "Extra arguments and environment that can be switched on together from the composer, such as one toggle per MCP profile. Checked toggles apply after the preset, in this order.",
-    noun: "toggle",
-    label: "Toggle",
+    ),
+    add: msg("Add toggle"),
+    nameLabel: msg("Toggle name"),
   },
 } as const;
 
@@ -614,7 +619,10 @@ function ProviderLaunchPresets({
 }: Pick<ProviderSettingsFormProps, "value" | "onChange"> & {
   readonly configKey: LaunchPresetConfigKey;
 }) {
+  const gt = useGT();
+  const messages = useMessages();
   const section = launchPresetSections[configKey];
+  const isToggle = configKey === "launchToggles";
   const presets = readLaunchPresets(value, configKey);
   const latestRef = useRef({ value, presets });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Reconcile saved settings with optimistic blur edits held until the server round trip completes.
@@ -641,8 +649,8 @@ function ProviderLaunchPresets({
 
   return (
     <SettingsRow
-      title={section.title}
-      description={section.description}
+      title={messages(section.title)}
+      description={messages(section.description)}
       control={
         <Button
           type="button"
@@ -652,8 +660,10 @@ function ProviderLaunchPresets({
             publish([
               ...latestRef.current.presets,
               {
-                id: makeLaunchPresetId(section.noun),
-                label: `${section.label} ${latestRef.current.presets.length + 1}`,
+                id: makeLaunchPresetId(section.idPrefix),
+                label: isToggle
+                  ? gt("Toggle {number}", { number: latestRef.current.presets.length + 1 })
+                  : gt("Preset {number}", { number: latestRef.current.presets.length + 1 }),
                 args: [],
                 env: [],
               },
@@ -661,7 +671,7 @@ function ProviderLaunchPresets({
           }
         >
           <PlusIcon />
-          Add {section.noun}
+          {messages(section.add)}
         </Button>
       }
     >
@@ -677,7 +687,7 @@ function ProviderLaunchPresets({
                     const label = next.trim();
                     if (label.length > 0) update(preset.id, { label });
                   }}
-                  aria-label={`${section.label} name`}
+                  aria-label={messages(section.nameLabel)}
                   spellCheck={false}
                 />
                 <Button
@@ -687,7 +697,11 @@ function ProviderLaunchPresets({
                   onClick={() =>
                     publish(latestRef.current.presets.filter((current) => current.id !== preset.id))
                   }
-                  aria-label={`Remove ${section.noun} ${preset.label}`}
+                  aria-label={
+                    isToggle
+                      ? gt("Remove toggle {name}", { name: preset.label })
+                      : gt("Remove preset {name}", { name: preset.label })
+                  }
                 >
                   <XIcon />
                 </Button>
@@ -697,16 +711,20 @@ function ProviderLaunchPresets({
                   size="sm"
                   value={preset.args.join("\n")}
                   onCommit={(next) => update(preset.id, { args: parseLaunchPresetArgs(next) })}
-                  placeholder={"Arguments, one per line\n--profile-only\nado"}
-                  aria-label={`${preset.label} arguments`}
+                  placeholder={gt("Arguments, one per line\n{example}", {
+                    example: "--profile-only\nado",
+                  })}
+                  aria-label={gt("{name} arguments", { name: preset.label })}
                   spellCheck={false}
                 />
                 <DraftTextarea
                   size="sm"
                   value={formatLaunchPresetEnv(preset.env)}
                   onCommit={(next) => update(preset.id, { env: parseLaunchPresetEnv(next) })}
-                  placeholder={"Environment, NAME=value per line\nCOPILOT_OFFLINE=true"}
-                  aria-label={`${preset.label} environment`}
+                  placeholder={gt("Environment, NAME=value per line\n{example}", {
+                    example: "COPILOT_OFFLINE=true",
+                  })}
+                  aria-label={gt("{name} environment", { name: preset.label })}
                   spellCheck={false}
                 />
               </div>

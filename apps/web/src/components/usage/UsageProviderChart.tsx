@@ -34,10 +34,7 @@ export function metricValue(
   return entry.costUsd;
 }
 
-export function formatMetric(
-  metric: UsageChartMetric,
-  locale?: string,
-): (value: number) => string {
+export function formatMetric(metric: UsageChartMetric, locale?: string): (value: number) => string {
   if (metric === "tokens") return formatTokens;
   if (metric === "aic") return (value) => formatAic(value, locale);
   return (value) => formatUsd(value, locale);
