@@ -16,9 +16,11 @@ import type {
   ProviderInstanceConfig,
 } from "@t3tools/contracts";
 import { ExternalLinkIcon, SearchIcon } from "lucide-react";
+import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type FormEvent, useState } from "react";
 
 import { useDeadlinePassed } from "../../hooks/useDeadline";
+import { m } from "../../i18n/messages";
 import { serverEnvironment } from "../../state/server";
 import { useEnvironmentQuery } from "../../state/query";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -26,7 +28,6 @@ import { Alert, AlertDescription } from "../ui/alert";
 import { Button } from "../ui/button";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { ScrollArea } from "../ui/scroll-area";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { isConfiguredAcpRegistryAgent } from "./AddProviderInstanceDialog.logic";
 import { ProviderDriverKind } from "@t3tools/contracts";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -36,11 +37,12 @@ import {
   type AcpProviderPreset,
   isConfiguredAcpProviderPreset,
 } from "./acpProviderPresets";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error && error.message.trim()
     ? error.message
-    : "The ACP could not be prepared.";
+    : m(msg("The ACP could not be prepared."));
 }
 
 const ACP_REGISTRY_SEARCH_DEBOUNCE_MS = 300;
@@ -87,6 +89,7 @@ export function useAcpRegistrySearch(environmentId: EnvironmentId, enabled: bool
             : { query: "", limit: ACP_REGISTRY_MAX_AGENTS },
         })
       : null,
+    useMessages(),
   );
   const prepareAgent = useAtomCommand(serverEnvironment.prepareAcpRegistryAgent, {
     reportFailure: false,
@@ -152,6 +155,7 @@ export function AcpRegistrySearchStep({
   onLocalConfiguration,
   onPreset,
 }: AcpRegistrySearchStepProps) {
+  const gt = useGT();
   const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
   const { query, search, preparingId, prepareError } = registry;
 
@@ -173,11 +177,11 @@ export function AcpRegistrySearchStep({
   return (
     <section className="grid gap-3" aria-labelledby="acp-registry-search-heading">
       <h3 className="sr-only" id="acp-registry-search-heading">
-        Choose an agent
+        <T>Choose an agent</T>
       </h3>
 
       {onPreset ? (
-        <div className="grid gap-2 sm:grid-cols-2" aria-label="Presets" role="group">
+        <div className="grid gap-2 sm:grid-cols-2" aria-label={gt("Presets")} role="group">
           {ACP_PROVIDER_PRESETS.map((preset) => (
             <AcpProviderPresetRow
               alreadyAdded={isConfiguredAcpProviderPreset(providerInstances, preset)}
@@ -195,14 +199,27 @@ export function AcpRegistrySearchStep({
           <InputGroupAddon>
             <SearchIcon />
           </InputGroupAddon>
+          {/* Native search inputs clear on Escape even during IME composition. */}
           <InputGroupInput
-            aria-label="Search ACP Registry"
+            aria-label={gt("Search ACP Registry")}
             maxLength={ACP_REGISTRY_SEARCH_QUERY_MAX_LENGTH}
             disabled={preparingId !== null}
+            enterKeyHint="search"
             onChange={(event) => registry.type(event.currentTarget.value)}
-            placeholder="Search agents…"
+            onKeyDown={(event) => {
+              if (event.key !== "Escape" || event.defaultPrevented) return;
+              if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+              const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+              if (!composing && !query && !event.repeat) return;
+              event.stopPropagation();
+              if (composing) return;
+              event.preventDefault();
+              if (query) registry.type("");
+            }}
+            placeholder={gt("Search agents…")}
+            role="searchbox"
             size="sm"
-            type="search"
+            type="text"
             value={query}
           />
         </InputGroup>
@@ -213,7 +230,7 @@ export function AcpRegistrySearchStep({
           type="button"
           variant="ghost-muted"
         >
-          Enter manually
+          <T>Enter manually</T>
         </Button>
         {onLocalConfiguration ? (
           <Button
@@ -223,18 +240,21 @@ export function AcpRegistrySearchStep({
             type="button"
             variant="outline"
           >
-            Local ACP command
+            <T>Local ACP command</T>
           </Button>
         ) : null}
       </form>
 
       <div className="sr-only" role="status">
         {isInitialSearch
-          ? "Searching the ACP Registry."
+          ? gt("Searching the ACP Registry.")
           : isRefreshing
-            ? "Refreshing ACP Registry results."
+            ? gt("Refreshing ACP Registry results.")
             : results
-              ? `${resultCount} compatible ${resultCount === 1 ? "agent" : "agents"} found.`
+              ? gt(
+                  "{count, plural, one {{count} compatible agent found.} other {{count} compatible agents found.}}",
+                  { count: resultCount },
+                )
               : ""}
       </div>
 
@@ -246,15 +266,19 @@ export function AcpRegistrySearchStep({
 
       {isInitialSearch ? (
         <div className="flex min-h-20 items-center justify-center text-sm text-muted-foreground">
-          Searching the registry...
+          <T>Searching the registry...</T>
         </div>
       ) : null}
 
       {results ? (
         results.length === 0 ? (
           <div className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-dashed px-4 text-center">
-            <p className="text-sm font-medium">No compatible agents found</p>
-            <p className="mt-1 text-xs text-muted-foreground">Try a broader search.</p>
+            <p className="text-sm font-medium">
+              <T>No compatible agents found</T>
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              <T>Try a broader search.</T>
+            </p>
           </div>
         ) : (
           <ScrollArea scrollFade className="max-h-64">
@@ -290,7 +314,8 @@ function AcpRegistryAgentRow({
   readonly isPreparing: boolean;
   readonly onAdd: (agent: AcpRegistrySearchAgent) => void;
 }) {
-  const progressLabel = agent.distribution === "binary" ? "Downloading" : "Preparing";
+  const gt = useGT();
+  const progressLabel = agent.distribution === "binary" ? gt("Downloading") : gt("Preparing");
   const aboutUrl = agent.website || agent.repository;
   return (
     <article className="min-w-0 py-2.5">
@@ -314,30 +339,46 @@ function AcpRegistryAgentRow({
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {aboutUrl ? (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    size="icon-xs"
-                    variant="ghost-muted"
-                    aria-label={`About ${agent.name}`}
-                    render={<a href={aboutUrl} target="_blank" rel="noreferrer" />}
-                  >
-                    <ExternalLinkIcon />
-                  </Button>
-                }
-              />
-              <TooltipPopup>About {agent.name}</TooltipPopup>
-            </Tooltip>
+            <SharedTooltipTrigger
+              render={
+                <Button
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={gt("About {name}", { name: agent.name })}
+                  render={<a href={aboutUrl} target="_blank" rel="noreferrer" />}
+                >
+                  <ExternalLinkIcon />
+                </Button>
+              }
+              label={
+                <>
+                  <T>
+                    About <Var>{agent.name}</Var>
+                  </T>
+                </>
+              }
+            />
           ) : null}
           <Button
-            aria-label={`${alreadyAdded ? "Already added" : isPreparing ? progressLabel : "Add"} ${agent.name}`}
+            aria-label={
+              alreadyAdded
+                ? gt("Already added {name}", { name: agent.name })
+                : isPreparing
+                  ? agent.distribution === "binary"
+                    ? gt("Downloading {name}", { name: agent.name })
+                    : gt("Preparing {name}", { name: agent.name })
+                  : gt("Add {name}", { name: agent.name })
+            }
             disabled={!canAdd || alreadyAdded}
             onClick={() => onAdd(agent)}
             size="xs"
             variant={isPreparing ? "secondary" : "outline"}
           >
-            {alreadyAdded ? "Added" : isPreparing ? progressLabel : "Add"}
+            {alreadyAdded
+              ? gt("Added")
+              : isPreparing
+                ? progressLabel
+                : gt("Add", { $context: "verb, adds an agent" })}
           </Button>
         </div>
       </div>
@@ -356,6 +397,8 @@ function AcpProviderPresetRow({
   readonly canAdd: boolean;
   readonly onAdd: (preset: AcpProviderPreset) => void;
 }) {
+  const gt = useGT();
+  const m = useMessages();
   return (
     <article className="flex min-w-0 items-center gap-3 rounded-lg bg-card px-3 py-2.5 ring-1 ring-black/5 dark:bg-white/3 dark:ring-white/5">
       <ProviderInstanceIcon
@@ -366,16 +409,22 @@ function AcpProviderPresetRow({
       />
       <div className="min-w-0 flex-1">
         <h4 className="truncate text-sm font-medium text-foreground">{preset.label}</h4>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">{preset.description}</p>
+        <p className="mt-0.5 truncate text-xs text-muted-foreground">{m(preset.description)}</p>
       </div>
       <Button
-        aria-label={`${alreadyAdded ? "Add another" : "Add"} ${preset.label}`}
+        aria-label={
+          alreadyAdded
+            ? gt("Add another {name}", { name: preset.label })
+            : gt("Add {name}", { name: preset.label })
+        }
         disabled={!canAdd}
         onClick={() => onAdd(preset)}
         size="xs"
         variant="outline"
       >
-        {alreadyAdded ? "Add again" : "Add"}
+        {alreadyAdded
+          ? gt("Add again", { $context: "verb, adds an agent" })
+          : gt("Add", { $context: "verb, adds an agent" })}
       </Button>
     </article>
   );

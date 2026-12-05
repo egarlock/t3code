@@ -11,10 +11,12 @@ import {
   buildProviderOptionSelectionsFromDescriptors,
   getProviderOptionDescriptors,
 } from "@t3tools/shared/model";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { PlugIcon } from "lucide-react";
 import { memo } from "react";
 
 import { useComposerDraftStore, type DraftId } from "../../composerDraftStore";
+import { m, type MessageResolver } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { getProviderModelCapabilities } from "../../providerModels";
 import { Menu, MenuCheckboxItem, MenuGroup, MenuPopup, MenuTrigger } from "../ui/menu";
@@ -30,9 +32,14 @@ export function isLaunchToggleDescriptor(descriptor: ProviderOptionDescriptor): 
 }
 
 /** Trigger text: the checked toggle labels, or a neutral name when none are on. */
-function launchTogglesTriggerLabel(toggles: ReadonlyArray<BooleanDescriptor>): string {
+function launchTogglesTriggerLabel(
+  toggles: ReadonlyArray<BooleanDescriptor>,
+  resolve: MessageResolver = m,
+): string {
   const checked = toggles.filter((toggle) => toggle.currentValue === true);
-  return checked.length === 0 ? "Toggles" : checked.map((toggle) => toggle.label).join(", ");
+  return checked.length === 0
+    ? resolve(msg("Toggles"))
+    : checked.map((toggle) => toggle.label).join(", ");
 }
 
 export interface LaunchTogglesProps {
@@ -114,7 +121,9 @@ const LaunchTogglesMenuContent = memo(function LaunchTogglesMenuContent(props: L
   if (toggles.length === 0) return null;
   return (
     <MenuGroup>
-      <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">Launch toggles</div>
+      <div className="px-2 py-1.5 font-medium text-muted-foreground text-xs">
+        <T>Launch toggles</T>
+      </div>
       {toggles.map((toggle) => (
         <MenuCheckboxItem
           key={toggle.id}
@@ -143,9 +152,11 @@ export const LaunchTogglesPicker = memo(function LaunchTogglesPicker({
 }) {
   const composerFloatingLayerProps = useComposerMenuProps();
   const [isMenuOpen, setIsMenuOpen] = useComposerMenuState(hidden);
+  const gt = useGT();
+  const messages = useMessages();
   const { toggles } = useLaunchToggles(props);
   if (toggles.length === 0) return null;
-  const label = launchTogglesTriggerLabel(toggles);
+  const label = launchTogglesTriggerLabel(toggles, messages);
 
   return (
     <Menu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
@@ -155,7 +166,7 @@ export const LaunchTogglesPicker = memo(function LaunchTogglesPicker({
             <MenuTrigger
               render={
                 <ComposerControl
-                  aria-label={`Launch toggles: ${label}`}
+                  aria-label={gt("Launch toggles: {label}", { label })}
                   size={size}
                   className={cn(
                     "min-w-0 max-w-48 shrink justify-start overflow-hidden whitespace-nowrap",
@@ -171,7 +182,7 @@ export const LaunchTogglesPicker = memo(function LaunchTogglesPicker({
             {label}
           </span>
         </TooltipTrigger>
-        <TooltipPopup side="top">Launch toggles: {label}</TooltipPopup>
+        <TooltipPopup side="top">{gt("Launch toggles: {label}", { label })}</TooltipPopup>
       </Tooltip>
       <MenuPopup align="start" {...(isComposerOwned ? composerFloatingLayerProps : {})}>
         <LaunchTogglesMenuContent {...props} />

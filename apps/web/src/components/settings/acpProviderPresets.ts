@@ -1,9 +1,11 @@
 import type { AcpLaunchPreset } from "@t3tools/contracts";
+import { msg } from "gt-react";
 
 // Use ordinary ACP instances and PATH-resolved commands so presets work across clients and hosts.
 export interface AcpProviderPreset {
   readonly id: string;
   readonly label: string;
+  /** Encoded message; resolve it with `useMessages()`. */
   readonly description: string;
   readonly iconUrl: string;
   /** Registry agent an equivalent registry-source instance would use. */
@@ -31,8 +33,9 @@ function profileToggle(id: string, label: string): AcpLaunchPreset {
 export const ACP_PROVIDER_PRESETS: ReadonlyArray<AcpProviderPreset> = [
   {
     id: "copilot",
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
     label: "Copilot",
-    description: "GitHub Copilot CLI (copilot --acp)",
+    description: msg("GitHub Copilot CLI ({command})", { command: "copilot --acp" }),
     iconUrl: COPILOT_ICON_URL,
     registryAgentId: "github-copilot-cli",
     config: {
@@ -44,8 +47,9 @@ export const ACP_PROVIDER_PRESETS: ReadonlyArray<AcpProviderPreset> = [
   },
   {
     id: "agency",
+    // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
     label: "Agency Copilot",
-    description: "Copilot through Agency, with MCP profile toggles",
+    description: msg("Copilot through Agency, with MCP profile toggles"),
     iconUrl: AGENCY_ICON_URL,
     config: {
       source: "local",
@@ -55,6 +59,7 @@ export const ACP_PROVIDER_PRESETS: ReadonlyArray<AcpProviderPreset> = [
       launchPresets: [
         {
           id: "ado-teams",
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- MCP profile names, saved into provider settings
           label: "ADO + Teams",
           args: ["--profile-only", "ado", "--profile-only", "teams"],
           env: [],
