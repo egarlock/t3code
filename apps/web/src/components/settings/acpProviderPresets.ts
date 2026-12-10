@@ -1,12 +1,12 @@
 import type { AcpLaunchPreset } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 // Use ordinary ACP instances and PATH-resolved commands so presets work across clients and hosts.
 export interface AcpProviderPreset {
   readonly id: string;
   readonly label: string;
   /** Encoded message; resolve it with `useMessages()`. */
-  readonly description: string;
+  readonly description: string | Msg;
   readonly iconUrl: string;
   /** Registry agent an equivalent registry-source instance would use. */
   readonly registryAgentId?: string;
@@ -35,7 +35,7 @@ export const ACP_PROVIDER_PRESETS: ReadonlyArray<AcpProviderPreset> = [
     id: "copilot",
     // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
     label: "Copilot",
-    description: msg("GitHub Copilot CLI ({command})", { command: "copilot --acp" }),
+    description: msg`GitHub Copilot CLI (${{ command: "copilot --acp" }})`,
     iconUrl: COPILOT_ICON_URL,
     registryAgentId: "github-copilot-cli",
     config: {

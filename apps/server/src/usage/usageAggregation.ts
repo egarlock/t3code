@@ -172,6 +172,7 @@ export interface PreAggregatedDayBucket {
   readonly unpricedRecords: number;
   readonly unpricedTokens: number;
   readonly providerReportedRecords: number;
+  readonly aiCredits: number;
   readonly sessionIds: readonly string[];
 }
 
@@ -242,6 +243,7 @@ export function preAggregateFileRecords(
           unpricedRecords: 0,
           unpricedTokens: 0,
           providerReportedRecords: 0,
+          aiCredits: 0,
           sessions: new Set<string>(),
         },
       };
@@ -267,6 +269,7 @@ export function preAggregateFileRecords(
       unpricedRecords: bucket.unpricedRecords,
       unpricedTokens: bucket.unpricedTokens,
       providerReportedRecords: bucket.providerReportedRecords,
+      aiCredits: bucket.aiCredits,
       sessionIds: [...bucket.sessions],
     });
   }
@@ -508,6 +511,7 @@ export class UsageAggregator {
     bucket.unpricedRecords += entry.unpricedRecords;
     bucket.unpricedTokens += entry.unpricedTokens;
     bucket.providerReportedRecords += entry.providerReportedRecords;
+    bucket.aiCredits += entry.aiCredits;
     for (const sessionId of entry.sessionIds) bucket.sessions.add(sessionId);
     return true;
   }

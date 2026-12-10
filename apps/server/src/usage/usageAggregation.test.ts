@@ -1,6 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
 
-import { resolveModelAliases, UsageAggregator, usageTimestampFilter } from "./usageAggregation.ts";
+import {
+  preAggregateFileRecords,
+  resolveModelAliases,
+  UsageAggregator,
+  usageTimestampFilter,
+} from "./usageAggregation.ts";
 import type { RateTable } from "./usagePricing.ts";
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 
@@ -301,6 +306,25 @@ describe("UsageAggregator", () => {
     const claude = result.buckets.find((bucket) => bucket.provider === "claude");
     expect(copilot?.aiCredits).toBe(1.75);
     expect(claude?.aiCredits).toBeUndefined();
+  });
+
+  it("keeps Copilot AI credits through pre-aggregated file rollups", () => {
+    const rollup = preAggregateFileRecords(
+      [
+        record({ provider: "copilot", aiCredits: 1.5 }),
+        record({ provider: "copilot", aiCredits: 0.25 }),
+      ],
+      { timeZone: "UTC", rates },
+    );
+    const aggregator = new UsageAggregator({
+      timeZone: "UTC",
+      sinceDay: "2026-08-01",
+      untilDay: "2026-08-31",
+      rates,
+    });
+    for (const bucket of rollup.buckets) aggregator.addPreAggregated(bucket);
+
+    expect(aggregator.finish().buckets).toMatchObject([{ provider: "copilot", aiCredits: 1.75 }]);
   });
 
   it("preserves the bucket source when a model alias contains a NUL", () => {
