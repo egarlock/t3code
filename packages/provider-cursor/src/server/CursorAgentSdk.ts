@@ -122,7 +122,7 @@ export interface CursorAgentSdkSendInput<Error> {
   readonly onDelta?: (update: InteractionUpdate) => Effect.Effect<void, Error>;
   /** Runs `agent.summarize()` instead, which takes no message or options. */
   readonly summarize?: boolean;
-  /** Continues the interrupted turn without sending a message. */
+  /** Runs `agent.resume()`: Cursor's ResumeAction from the latest checkpoint, with no message. */
   readonly resume?: boolean;
   /**
    * Runs, in order, when a background shell this agent starts from now on starts and when it
@@ -825,10 +825,10 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
               },
             };
             if (sendInput.resume !== true) return agent.send(sendInput.message, options);
-            if (agent.resumeTurn === undefined) {
+            if (agent.resume === undefined) {
               throw new Error("This Cursor SDK agent cannot resume.");
             }
-            return agent.resumeTurn(options);
+            return agent.resume(options);
           };
           const onStartupPhase = sendInput.onStartupPhase;
           const startRun = () =>
@@ -844,10 +844,7 @@ export const makeCursorAgentSdkRunner = Effect.fn("makeCursorAgentSdkRunner")(fu
             });
           const run = yield* startRun().pipe(
             Effect.catchIf(
-              (error) =>
-                sendInput.resume !== true &&
-                abandonedRunRecoveryAvailable &&
-                isActiveRunConflict(error.cause),
+              (error) => abandonedRunRecoveryAvailable && isActiveRunConflict(error.cause),
               (error) =>
                 Effect.gen(function* () {
                   abandonedRunRecoveryAvailable = false;
