@@ -166,7 +166,7 @@ export const LaunchTogglesPicker = memo(function LaunchTogglesPicker({
             <MenuTrigger
               render={
                 <ComposerControl
-                  aria-label={gt("Launch toggles: {label}", { label })}
+                  aria-label={gt`Launch toggles: ${{ label }}`}
                   size={size}
                   className={cn(
                     "min-w-0 max-w-48 shrink justify-start overflow-hidden whitespace-nowrap",
@@ -182,7 +182,7 @@ export const LaunchTogglesPicker = memo(function LaunchTogglesPicker({
             {label}
           </span>
         </TooltipTrigger>
-        <TooltipPopup side="top">{gt("Launch toggles: {label}", { label })}</TooltipPopup>
+        <TooltipPopup side="top">{gt`Launch toggles: ${{ label }}`}</TooltipPopup>
       </Tooltip>
       <MenuPopup align="start" {...(isComposerOwned ? composerFloatingLayerProps : {})}>
         <LaunchTogglesMenuContent {...props} />
