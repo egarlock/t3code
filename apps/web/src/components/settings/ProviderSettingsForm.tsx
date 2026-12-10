@@ -710,7 +710,7 @@ function ProviderLaunchPresets({
                   size="sm"
                   value={preset.args.join("\n")}
                   onCommit={(next) => update(preset.id, { args: parseLaunchPresetArgs(next) })}
-                  placeholder={`${gt`Arguments, one per line`}\n--profile-only\nado`}
+                  placeholder={gt`Arguments, one per line\n${{ example: "--profile-only\nado" }}`}
                   aria-label={gt`${{ name: preset.label }} arguments`}
                   spellCheck={false}
                 />
@@ -718,7 +718,7 @@ function ProviderLaunchPresets({
                   size="sm"
                   value={formatLaunchPresetEnv(preset.env)}
                   onCommit={(next) => update(preset.id, { env: parseLaunchPresetEnv(next) })}
-                  placeholder={`${gt`Environment, NAME=value per line`}\nCOPILOT_OFFLINE=true`}
+                  placeholder={gt`Environment, NAME=value per line\n${{ example: "COPILOT_OFFLINE=true" }}`}
                   aria-label={gt`${{ name: preset.label }} environment`}
                   spellCheck={false}
                 />

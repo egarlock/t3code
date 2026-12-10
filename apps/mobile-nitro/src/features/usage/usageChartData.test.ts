@@ -16,7 +16,8 @@ function day(
     day: date,
     costUsd: entries.reduce((sum, [, entry]) => sum + entry.costUsd, 0),
     totalTokens: entries.reduce((sum, [, entry]) => sum + entry.totalTokens, 0),
-    byProvider: new Map(entries),
+    aiCredits: 0,
+    byProvider: new Map(entries.map(([kind, entry]) => [kind, { ...entry, aiCredits: 0 }])),
   } as DailyTotals;
 }
 

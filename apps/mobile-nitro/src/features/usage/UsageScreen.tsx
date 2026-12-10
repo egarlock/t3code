@@ -148,6 +148,7 @@ export function UsageScreen() {
         day: hour.hourStart,
         costUsd: hour.costUsd,
         totalTokens: hour.totalTokens,
+        aiCredits: hour.aiCredits,
         byProvider: hour.byProvider,
       }))
     : merged.daily;
